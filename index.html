@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Light Up The Field 2.0 – Live Counter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Live tickets & revenue counter for Light Up The Field 2.0 – ISO x Fieldhouse." />
+  <meta name="theme-color" content="#050010" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      background:
+        radial-gradient(circle at top left, #ff4adf 0, rgba(255, 74, 223, 0) 40%),
+        radial-gradient(circle at bottom right, #ff2fb8 0, rgba(255, 47, 184, 0) 40%),
+        #050010;
+      color: #fff4ff;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      text-rendering: optimizeLegibility;
+    }
+
+    .wrapper {
+      max-width: 1100px;
+      width: 100%;
+      padding: 32px 28px 28px;
+      margin: auto;
+    }
+
+    /* Top tags */
+
+    .tag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(5, 0, 20, 0.88);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #43ff96;
+      box-shadow: 0 0 10px #43ff96;
+    }
+
+    .pill-time {
+      background: rgba(255, 74, 223, 0.25);
+      border-color: rgba(255, 74, 223, 0.9);
+    }
+
+    .pill-iso {
+      background: rgba(94, 234, 212, 0.14);
+      border-color: rgba(94, 234, 212, 0.7);
+    }
+
+    /* Hero headline */
+
+    .hero {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .headline-top {
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #ffe6ff;
+    }
+
+    .headline-main {
+      font-family: "Bebas Neue", system-ui, sans-serif;
+      font-size: clamp(40px, 7vw, 64px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 8px;
+      margin-bottom: 0;
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.95),
+        0 0 46px rgba(255, 36, 155, 0.95);
+    }
+
+    .headline-sub {
+      font-family: "Bebas Neue", system-ui, sans-serif;
+      font-size: clamp(28px, 5vw, 40px);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: -2px;
+      color: #ffb3ff;
+      text-shadow: 0 0 20px rgba(255, 36, 155, 0.9);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #f5ccff;
+      margin-top: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Cards */
+
+    .cards {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 24px;
+      padding: 20px 22px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background:
+        linear-gradient(135deg, rgba(255, 74, 223, 0.16), rgba(10, 0, 40, 0.94));
+      box-shadow:
+        0 0 26px rgba(255, 36, 155, 0.7),
+        0 24px 50px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.18), transparent 60%),
+        radial-gradient(circle at bottom, rgba(255, 36, 155, 0.22), transparent 60%);
+      opacity: 0.4;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ffe6ff;
+    }
+
+    .card-pill {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: rgba(5, 0, 20, 0.9);
+      color: #ffe6ff;
+      white-space: nowrap;
+    }
+
+    .card-value {
+      font-family: "Bebas Neue", system-ui, sans-serif;
+      font-size: clamp(44px, 6vw, 58px);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 8px;
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.95),
+        0 0 34px rgba(255, 36, 155, 1);
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: #ffe6ff;
+      text-align: center;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    /* Footer */
+
+    .footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 11px;
+      color: #f9d6ff;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .footer span {
+      color: #ffd3ff;
+      font-weight: 600;
+    }
+
+    .pulse {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%   { transform: scale(1);    text-shadow: 0 0 10px rgba(255, 36, 155, 0.8); }
+      50%  { transform: scale(1.04); text-shadow: 0 0 26px rgba(255, 36, 155, 1); }
+      100% { transform: scale(1);    text-shadow: 0 0 10px rgba(255, 36, 155, 0.8); }
+    }
+
+    /* Small-screen tweaks */
+
+    @media (max-width: 768px) {
+      .wrapper {
+        padding: 22px 16px 18px;
+      }
+
+      .tag-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .headline-main {
+        font-size: clamp(36px, 10vw, 52px);
+      }
+
+      .headline-sub {
+        font-size: clamp(24px, 7vw, 34px);
+      }
+
+      .subtitle {
+        font-size: 11px;
+      }
+
+      .card-value {
+        letter-spacing: 0.18em;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .wrapper {
+        padding: 20px 14px 16px;
+      }
+
+      .tag-row {
+        gap: 6px;
+      }
+
+      .card {
+        padding: 18px 16px 18px;
+        border-radius: 20px;
+      }
+
+      .card-label {
+        letter-spacing: 0.16em;
+      }
+
+      .card-sub {
+        letter-spacing: 0.1em;
+        font-size: 10px;
+      }
+
+      .footer {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper" aria-live="polite">
+    <div class="tag-row">
+      <div class="pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        LIVE COUNTER
+      </div>
+      <div class="pill pill-time">26 NOV • 10PM – 2AM</div>
+      <div class="pill pill-iso">ISO x Fieldhouse</div>
+    </div>
+
+    <div class="hero">
+      <div class="headline-top">Light Up The</div>
+      <div class="headline-main">FIELD</div>
+      <div class="headline-sub">2.0</div>
+      <div class="subtitle">
+        Tickets &amp; revenue update automatically in near real-time.
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="card-label">Tickets Sold</div>
+            <div class="card-pill">🎟 Entry</div>
+          </div>
+          <div id="tickets-count" class="card-value pulse">--</div>
+          <div class="card-sub">
+            Regular: <span id="tickets-regular">--</span> • Members:
+            <span id="tickets-members">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="card-label">Total Amount</div>
+            <div class="card-pill">💸 USD</div>
+          </div>
+          <div id="revenue-amount" class="card-value pulse">--</div>
+          <div class="card-sub">
+            Regular: <span id="amount-regular">--</span> • Members:
+            <span id="amount-members">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Last refresh: <span id="last-refresh">--</span> • Auto-refresh every 15 seconds
+    </div>
+  </div>
+
+  <script>
+    // CSV URLs (same as before)
+    const CSV_REGULAR =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSw7uv6C2MGqOXWFLjlGqH78blKRcW25_BlFCX2W9dBwWEW1ZwF5YZ2yrBsPixKa0c473UzCIPcBOx/pub?gid=1544185980&single=true&output=csv";
+    const CSV_MEMBERS =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vRBNrxl2E7k8lcJNgi4TQITv3ypLTx_mgWMvo-vR7mt-AZ9y6_BBfvcvXv3dpdKPu6xZrLCB34Plq4Y/pub?gid=1339336985&single=true&output=csv";
+
+    // Cache DOM nodes
+    const elTicketsTotal = document.getElementById("tickets-count");
+    const elRevenueTotal = document.getElementById("revenue-amount");
+    const elTicketsRegular = document.getElementById("tickets-regular");
+    const elTicketsMembers = document.getElementById("tickets-members");
+    const elAmountRegular = document.getElementById("amount-regular");
+    const elAmountMembers = document.getElementById("amount-members");
+    const elLastRefresh = document.getElementById("last-refresh");
+
+    function cleanCell(v) {
+      return (v || "").trim().replace(/^"|"$/g, "");
+    }
+
+    function parseAmountToNumber(str) {
+      const cleaned = (str || "").replace(/[^0-9.]/g, "");
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function ensureDollar(str) {
+      const trimmed = (str || "").trim();
+      if (!trimmed) return "$0.00";
+      if (trimmed.startsWith("$")) return trimmed;
+      const num = parseAmountToNumber(trimmed);
+      return "$" + num.toFixed(2);
+    }
+
+    function parseTicketsAndAmount(text) {
+      const rows = text
+        .split(/\r?\n/)
+        .map(r => r.trim())
+        .filter(r => r.length > 0);
+
+      if (rows.length < 2) {
+        return { ticketsStr: "0", amountStr: "$0.00" };
+      }
+
+      const parts1 = rows[0].split(/,(.+)/);
+      const parts2 = rows[1].split(/,(.+)/);
+
+      const ticketsStr = cleanCell(parts1[1] || "0");
+      const amountStr = cleanCell(parts2[1] || "0");
+
+      return { ticketsStr, amountStr };
+    }
+
+    async function fetchCounts() {
+      try {
+        const timestamp = Date.now();
+        const [resReg, resMem] = await Promise.all([
+          fetch(CSV_REGULAR + "&cachebust=" + timestamp),
+          fetch(CSV_MEMBERS + "&cachebust=" + timestamp),
+        ]);
+
+        if (!resReg.ok) throw new Error("Regular HTTP " + resReg.status);
+        if (!resMem.ok) throw new Error("Members HTTP " + resMem.status);
+
+        const [textReg, textMem] = await Promise.all([
+          resReg.text(),
+          resMem.text(),
+        ]);
+
+        const reg = parseTicketsAndAmount(textReg);
+        const mem = parseTicketsAndAmount(textMem);
+
+        const regTicketsNum = parseInt(reg.ticketsStr || "0", 10) || 0;
+        const memTicketsNum = parseInt(mem.ticketsStr || "0", 10) || 0;
+        const totalTickets = regTicketsNum + memTicketsNum;
+
+        const regAmountNum = parseAmountToNumber(reg.amountStr);
+        const memAmountNum = parseAmountToNumber(mem.amountStr);
+        const totalAmountNum = regAmountNum + memAmountNum;
+
+        const totalAmountDisplay = "$" + totalAmountNum.toFixed(2);
+        const regAmountDisplay = ensureDollar(reg.amountStr);
+        const memAmountDisplay = ensureDollar(mem.amountStr);
+
+        // Update main totals
+        elTicketsTotal.textContent = totalTickets.toString();
+        elRevenueTotal.textContent = totalAmountDisplay;
+
+        // Update breakdowns
+        elTicketsRegular.textContent = regTicketsNum.toString();
+        elTicketsMembers.textContent = memTicketsNum.toString();
+        elAmountRegular.textContent = regAmountDisplay;
+        elAmountMembers.textContent = memAmountDisplay;
+
+        const now = new Date();
+        elLastRefresh.textContent = now.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+      } catch (err) {
+        console.error("Error fetching CSVs:", err);
+        elTicketsTotal.textContent = "ERR";
+        elRevenueTotal.textContent = "ERR";
+        elTicketsRegular.textContent = "ERR";
+        elTicketsMembers.textContent = "ERR";
+        elAmountRegular.textContent = "ERR";
+        elAmountMembers.textContent = "ERR";
+      }
+    }
+
+    fetchCounts();                    // initial load
+    setInterval(fetchCounts, 15000);  // every 15 seconds
+  </script>
+</body>
+</html>
